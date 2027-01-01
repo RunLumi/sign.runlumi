@@ -91,6 +91,14 @@ describe("PDF finalization recovery", () => {
 		const again = await recoverSignedFinalDocument(String(state.envelopes[0]?.id), bucket);
 		expect(again?.id).toBe(recovered?.id);
 		expect(state.finalDocuments).toHaveLength(1);
+
+		state.r2Objects.delete(String(recovered?.r2Key));
+		const repaired = await recoverSignedFinalDocument(String(state.envelopes[0]?.id), bucket);
+		const repairedBytes = state.r2Objects.get(String(recovered?.r2Key));
+		expect(repaired?.id).toBe(recovered?.id);
+		expect(repairedBytes).toBeTruthy();
+		expect(repaired?.byteSize).toBe(repairedBytes?.byteLength);
+		expect(state.finalDocuments).toHaveLength(1);
 	});
 
 	it("does not recover an artifact while signatures are missing or the envelope is deleted", async () => {
